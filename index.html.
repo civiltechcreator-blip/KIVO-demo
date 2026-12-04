@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101522">
+<title>KIVO — AI Workspace</title>
+<style>
+:root {
+  --bg:#101522;
+  --panel:#192235;
+  --panel2:#202c42;
+  --text:#edf2fa;
+  --muted:#9baac0;
+  --accent:#8b7cff;
+  --border:#303d54;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,Tahoma,sans-serif;min-height:100vh
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;background:#141d2e;border-left:1px solid var(--border);
+  padding:22px 15px;display:flex;flex-direction:column;gap:12px
+}
+.logo{font-size:27px;font-weight:800;letter-spacing:2px;padding:8px 12px}
+.logo span{color:var(--accent)}
+.nav{
+  width:100%;padding:13px;border:0;border-radius:10px;
+  background:transparent;color:var(--muted);text-align:right
+}
+.nav.active,.nav:hover{background:var(--panel2);color:white}
+.sidebar-note{margin-top:auto;color:var(--muted);font-size:12px;line-height:1.8}
+.main{flex:1;padding:28px;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+.status{font-size:12px;color:#f5c66b;background:#3c3421;padding:8px 12px;border-radius:20px}
+h1{font-size:25px;margin:0 0 8px}
+.subtitle{color:var(--muted);line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px;margin:24px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:20px}
+.card h3{margin:0 0 12px;font-size:16px}
+.number{font-size:28px;font-weight:bold;color:var(--accent)}
+.section{display:none}
+.section.active{display:block}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.primary,.secondary{
+  border:0;border-radius:10px;padding:12px 17px;font-weight:bold
+}
+.primary{background:var(--accent);color:white}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+input,textarea{
+  width:100%;background:#111a2a;border:1px solid var(--border);
+  border-radius:10px;padding:13px;color:white;outline:none
+}
+textarea{resize:vertical;min-height:85px}
+.field{margin:14px 0}
+.project{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:16px;margin:10px 0
+}
+.project small{color:var(--muted)}
+.chatbox{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:15px;min-height:170px;margin:15px 0
+}
+.message{padding:12px;border-radius:10px;background:var(--panel2);margin:8px 0;line-height:1.8}
+.message small{color:var(--muted);display:block;margin-bottom:5px}
+.notice{color:var(--muted);font-size:13px;line-height:1.9}
+.file-row{padding:12px;border-bottom:1px solid var(--border)}
+@media(max-width:700px){
+ .app{display:block}
+ .sidebar{width:100%;border-left:0;border-bottom:1px solid var(--border);padding:10px;display:flex;flex-direction:row;flex-wrap:wrap;gap:5px}
+ .logo{width:100%;font-size:23px}
+ .nav{width:auto;flex:1;text-align:center;padding:10px 7px;font-size:12px}
+ .sidebar-note{display:none}
+ .main{padding:19px 14px}
+ .topbar{align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">KI<span>V</span>O</div>
+  <button class="nav active" data-page="home">⌂ خانه</button>
+  <button class="nav" data-page="projects">▣ پروژه‌ها</button>
+  <button class="nav" data-page="assistant">✧ فضای هوش مصنوعی</button>
+  <button class="nav" data-page="files">▤ فایل‌ها</button>
+  <button class="nav" data-page="settings">⚙ تنظیمات</button>
+  <div class="sidebar-note">KIVO Workspace<br>نسخه اولیه — 0.1.0<br>ذخیره‌سازی محلی مرورگر</div>
+</aside>
+
+<main class="main">
+<div class="topbar">
+  <div>
+    <h1 id="pageTitle">داشبورد KIVO</h1>
+    <div class="subtitle">محیط کاری هوشمند، ماژولار و قابل توسعه</div>
+  </div>
+  <div class="status">حالت محلی · بدون اتصال AI</div>
+</div>
+
+<section id="home" class="section active">
+  <div class="card">
+    <h3>به KIVO خوش آمدی</h3>
+    <p class="subtitle">مرکز مدیریت پروژه‌ها، فایل‌ها و ابزارهای کاری تو.</p>
+    <div class="actions">
+      <button class="primary" onclick="newProject()">＋ پروژه جدید</button>
+      <button class="secondary" onclick="showPage('assistant')">رفتن به فضای گفتگو</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>پروژه‌ها</h3><div class="number" id="projectCount">0</div></div>
+    <div class="card"><h3>پیام‌های ذخیره‌شده</h3><div class="number" id="messageCount">0</div></div>
+    <div class="card"><h3>وضعیت هوش مصنوعی</h3><div class="subtitle">هنوز متصل نشده</div></div>
+  </div>
+  <div class="card">
+    <h3>آخرین پروژه‌ها</h3>
+    <div id="recentProjects" class="subtitle">هنوز پروژه‌ای ایجاد نشده است.</div>
+  </div>
+</section>
+
+<section id="projects" class="section">
+  <h2>مدیریت پروژه‌ها</h2>
+  <p class="subtitle">برای هر فعالیت، یک فضای مستقل ایجاد کن.</p>
+  <div class="actions"><button class="primary" onclick="newProject()">＋ ساخت پروژه</button></div>
+  <div id="projectList"></div>
+</section>
+
+<section id="assistant" class="section">
+  <h2>فضای گفتگو</h2>
+  <p class="notice">این بخش فعلاً تاریخچه پیام‌ها را به‌صورت محلی نگهداری می‌کند. هنوز به هیچ مدل هوش مصنوعی متصل نیست و پاسخ هوشمند تولید نمی‌کند.</p>
+  <div class="chatbox" id="chatMessages"></div>
+  <div class="field"><textarea id="chatInput" placeholder="پیام یا یادداشت خود را بنویس..."></textarea></div>
+  <button class="primary" onclick="sendMessage()">ذخیره پیام</button>
+  <button class="secondary" onclick="clearMessages()">پاک کردن تاریخچه</button>
+</section>
+
+<section id="files" class="section">
+  <h2>مدیریت فایل‌ها</h2>
+  <p class="subtitle">فقط فایل‌هایی که خودت انتخاب می‌کنی بررسی می‌شوند.</p>
+  <div class="field">
+    <input type="file" id="filePicker" multiple>
+  </div>
+  <div id="fileList" class="card">هنوز فایلی انتخاب نشده است.</div>
+  <p class="notice">در این نسخه، فقط نام و مشخصات فایل‌های انتخاب‌شده نمایش داده می‌شود. فایل اصلی به فضای ابری ارسال نمی‌شود.</p>
+</section>
+
+<section id="settings" class="section">
+  <h2>تنظیمات KIVO</h2>
+  <div class="card">
+    <h3>اطلاعات برنامه</h3>
+    <p class="subtitle">نام: KIVO</p>
+    <p class="subtitle">نسخه: 0.1.0</p>
+    <p class="subtitle">ذخیره‌سازی: Local Storage مرورگر</p>
+    <p class="subtitle">اتصال AI: غیرفعال</p>
+  </div>
+  <div class="card" style="margin-top:15px">
+    <h3>مدیریت اطلاعات محلی</h3>
+    <button class="secondary" onclick="exportData()">خروجی پشتیبان JSON</button>
+    <p class="notice">پشتیبان شامل پروژه‌ها و پیام‌ها است، نه محتوای فایل‌های انتخاب‌شده.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+const read = (key, fallback) => {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch { return fallback; }
+};
+let projects = read("kivo_projects", []);
+let messages = read("kivo_messages", []);
+
+function save(){
+  localStorage.setItem("kivo_projects", JSON.stringify(projects));
+  localStorage.setItem("kivo_messages", JSON.stringify(messages));
+  update();
+}
+function showPage(id){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+  const titles={home:"داشبورد KIVO",projects:"پروژه‌ها",assistant:"فضای گفتگو",files:"مدیریت فایل‌ها",settings:"تنظیمات"};
+  document.getElementById("pageTitle").textContent=titles[id];
+  if(id==="assistant") renderMessages();
+}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+function newProject(){
+  const name=prompt("نام پروژه جدید را وارد کن:");
+  if(!name || !name.trim()) return;
+  projects.unshift({id:Date.now(),name:name.trim(),created:new Date().toLocaleDateString("fa-IR")});
+  save();
+  showPage("projects");
+}
+function renderProjects(){
+  const html=projects.map(p=>`<div class="project"><strong>${escapeHTML(p.name)}</strong><br><small>ایجاد شده: ${escapeHTML(p.created)}</small></div>`).join("");
+  document.getElementById("projectList").innerHTML=html || '<p class="subtitle">هنوز پروژه‌ای وجود ندارد.</p>';
+  document.getElementById("recentProjects").innerHTML=html || "هنوز پروژه‌ای ایجاد نشده است.";
+}
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function sendMessage(){
+  const input=document.getElementById("chatInput");
+  const text=input.value.trim();
+  if(!text) return;
+  messages.push({text,created:new Date().toLocaleString("fa-IR")});
+  input.value="";
+  save();
+  renderMessages();
+}
+function renderMessages(){
+  document.getElementById("chatMessages").innerHTML=messages.map(m=>`<div class="message"><small>${escapeHTML(m.created)}</small>${escapeHTML(m.text)}</div>`).join("") || '<p class="subtitle">هنوز پیامی ذخیره نشده است.</p>';
+}
+function clearMessages(){
+  if(!confirm("تاریخچه پیام‌ها پاک شود؟")) return;
+  messages=[];save();renderMessages();
+}
+document.getElementById("filePicker").addEventListener("change",e=>{
+  const files=Array.from(e.target.files);
+  document.getElementById("fileList").innerHTML=files.length
+    ? files.map(f=>`<div class="file-row">${escapeHTML(f.name)}<br><small>${(f.size/1024).toFixed(1)} KB · ${escapeHTML(f.type||"نوع نامشخص")}</small></div>`).join("")
+    : "فایلی انتخاب نشده است.";
+});
+function exportData(){
+  const data={app:"KIVO",version:"0.1.0",projects,messages};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="kivo-backup.json";a.click();
+  URL.revokeObjectURL(url);
+}
+function update(){
+  document.getElementById("projectCount").textContent=projects.length;
+  document.getElementById("messageCount").textContent=messages.length;
+  renderProjects();
+}
+update();
+</script>
+</body>
+</html>
